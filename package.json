@@ -1,0 +1,50 @@
+{
+  "name": "toolbox-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "En app till Toolbox, skapad från toolbox-template",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "init": "node scripts/init.mjs",
+    "add-api": "node scripts/add-api.mjs",
+    "check-manifest": "node scripts/check-manifest.mjs",
+    "check-rules": "node scripts/check-rules.mjs",
+    "audit": "npm audit --audit-level=high",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "conformance": "node scripts/conformance.mjs",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run check-manifest && npm run check-rules && npm test && npm run audit && npm run secret-scan && npm run conformance",
+    "test": "node --test scripts/ && npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "start": "npm run start --workspace web",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "update-vendor": "node scripts/update-vendor.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@foretag/toolbox-conformance": "file:vendor/foretag-toolbox-conformance-0.1.0.tgz",
+    "@foretag/toolbox-dev": "file:vendor/foretag-toolbox-dev-0.1.0.tgz",
+    "@foretag/toolbox-spec": "file:vendor/foretag-toolbox-spec-0.1.0.tgz",
+    "@types/node": "^22.13.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.75.0"
+  },
+  "overrides": {
+    "@foretag/toolbox-bar": "file:vendor/foretag-toolbox-bar-0.1.0.tgz",
+    "@foretag/toolbox-gateway-core": "file:vendor/foretag-toolbox-gateway-core-0.1.0.tgz",
+    "@foretag/toolbox-spec": "file:vendor/foretag-toolbox-spec-0.1.0.tgz"
+  }
+}

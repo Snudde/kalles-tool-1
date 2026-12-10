@@ -1,0 +1,39 @@
+# TODO: deploy is not set up. Toolbox has not decided where apps are hosted.
+# When it has, the platform team replaces this file with one for that platform.
+#
+# The steps a deploy must have, in order:
+#
+#  1. Run only for a commit on main where every job in ci.yml is green.
+#  2. Build the app as a container image (Next.js with output: standalone,
+#     and api/ as an image of its own if the app has one).
+#  3. Scan the image for known vulnerabilities and stop on high or critical.
+#  4. Push the image to the company's registry, tagged with the commit SHA.
+#     Sign in with OIDC (id-token: write), never with a stored password or key.
+#  5. Deploy to staging with TOOLBOX_ISSUER and TOOLBOX_JWKS_URL of the staging
+#     gateway. The app gets no other secret from Toolbox.
+#  6. Check the healthcheck of the manifest, and run the conformance test
+#     against staging.
+#  7. Wait for a manual approval (a GitHub environment "production" with
+#     required reviewers).
+#  8. Deploy the same image to production.
+#  9. Make sure the manifest in the Toolbox registry points at the address of
+#     the app (upstreams in toolbox.json).
+#
+# Ask the platform team before changing this file.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Deploy (not set up)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Deploy is not set up yet
+        run: |
+          echo "::error::Deploy is not set up. See the TODO at the top of .github/workflows/deploy.yml."
+          exit 1

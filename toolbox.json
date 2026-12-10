@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/@foretag/toolbox-spec/manifest.schema.json",
+  "id": "min-app",
+  "name": "Min app",
+  "tier": "internal",
+  "basePath": "/apps/min-app",
+  "upstreams": { "web": "https://TODO" },
+  "owner": "TODO@foretag.se",
+  "icon": "app",
+  "roles": {
+    "tool.min-app.user": ["TODO-grupp"],
+    "tool.min-app.admin": ["TODO-grupp"]
+  },
+  "delegatedScopes": [],
+  "widgets": [],
+  "healthcheck": "/api/health"
+}

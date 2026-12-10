@@ -1,0 +1,23 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Appens separata API, bakom /apps/<id>/api",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@foretag/toolbox-sdk": "file:../vendor/foretag-toolbox-sdk-0.1.0.tgz",
+    "fastify": "^5.12.8"
+  },
+  "devDependencies": {
+    "jose": "^6.3.1",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

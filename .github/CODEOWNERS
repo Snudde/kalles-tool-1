@@ -1,0 +1,18 @@
+# The files that make the app answer only the gateway, and the checks that hold
+# the rules of AGENTS.md. A change to them needs a review by the platform team.
+# Takes effect with branch protection on main ("Require review from Code Owners").
+# TODO: replace @foretag/toolbox-plattform with the platform team's GitHub team.
+
+/web/proxy.ts           @foretag/toolbox-plattform
+/web/lib/toolbox.ts     @foretag/toolbox-plattform
+/web/next.config.ts     @foretag/toolbox-plattform
+/api/src/app.ts         @foretag/toolbox-plattform
+/api/src/main.ts        @foretag/toolbox-plattform
+/templates/             @foretag/toolbox-plattform
+/eslint.config.js       @foretag/toolbox-plattform
+/eslint.toolbox.js      @foretag/toolbox-plattform
+/scripts/               @foretag/toolbox-plattform
+/vendor/                @foretag/toolbox-plattform
+/.github/               @foretag/toolbox-plattform
+/AGENTS.md              @foretag/toolbox-plattform
+/CLAUDE.md              @foretag/toolbox-plattform

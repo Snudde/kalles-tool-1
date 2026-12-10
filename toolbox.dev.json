@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/@foretag/toolbox-spec/toolbox.dev.schema.json",
+  "unsafeEval": true,
+  "conformance": {
+    "protectedRoutes": [
+      { "path": "/api/example", "role": "tool.min-app.user" },
+      { "path": "/admin", "role": "tool.min-app.admin" }
+    ]
+  },
+  "users": [
+    { "name": "Ulla Användare", "roles": ["tool.min-app.user"] },
+    { "name": "Adam Admin", "roles": ["tool.min-app.user", "tool.min-app.admin"] }
+  ]
+}

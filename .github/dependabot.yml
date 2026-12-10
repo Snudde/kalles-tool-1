@@ -1,0 +1,21 @@
+# Weekly updates. Minor and patch updates come together in one pull request,
+# major updates one by one, since they may need changes in the code.
+# The Toolbox packages in vendor/ are updated with npm run update-vendor.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        update-types: [minor, patch]

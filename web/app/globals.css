@@ -1,0 +1,3 @@
+/* Tailwind is compiled to a style sheet at build time. Nothing is inlined in
+   the page, so the gateway's CSP needs no exception for it. */
+@import 'tailwindcss';

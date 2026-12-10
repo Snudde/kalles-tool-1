@@ -1,0 +1,182 @@
+# Every check must be green before the app can be registered in Toolbox.
+# npm run check runs the same checks locally, all but CodeQL.
+# Ask the platform team before changing this file.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, so that a new vulnerability in a dependency shows up without a change.
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types, tests and rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Manifest against the schema of Toolbox
+        run: npm run check-manifest
+      - name: Rules of AGENTS.md that lint cannot see
+        run: npm run check-rules
+      - run: npm test
+      - name: Known vulnerabilities in dependencies
+        run: npm run audit
+
+  conformance:
+    name: Conformance test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install the browser of the CSP check
+        run: npx playwright-core install --with-deps chromium
+      # Starts the app as in production, plays the gateway and attacks it with
+      # bad tokens, then loads the page in a browser behind the gateway's CSP.
+      - run: npm run conformance -- --no-build --browser chromium --junit reports/conformance.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: conformance-report
+          path: reports/
+          if-no-files-found: warn
+
+  api-variant:
+    name: The template with a separate API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Keeps npm run add-api and templates/api-node working. An app that has
+      # added its API already tests it in the jobs above, so this one skips.
+      - name: Does the app still lack an API?
+        id: variant
+        run: |
+          if [ -e api/package.json ] || [ ! -d templates/api-node ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "The app has its API already. Nothing to do."
+          fi
+      - if: steps.variant.outputs.skip != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.variant.outputs.skip != 'true'
+        run: npm ci
+      - if: steps.variant.outputs.skip != 'true'
+        name: npm run add-api (runs npm install)
+        run: npm run add-api
+      - if: steps.variant.outputs.skip != 'true'
+        run: npm run lint && npm run typecheck && npm run check-manifest && npm run check-rules
+      - if: steps.variant.outputs.skip != 'true'
+        run: npm test
+      - if: steps.variant.outputs.skip != 'true'
+        run: npm run build
+      - if: steps.variant.outputs.skip != 'true'
+        name: Install the browser of the CSP check
+        run: npx playwright-core install --with-deps chromium
+      - if: steps.variant.outputs.skip != 'true'
+        run: >-
+          npm run conformance -- --no-build --browser chromium
+          --junit reports/conformance-api.xml
+      - if: always() && steps.variant.outputs.skip != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conformance-report-api
+          path: reports/
+          if-no-files-found: warn
+
+  secret-scan:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history: a secret that was committed and removed is still there.
+          fetch-depth: 0
+      # The gitleaks CLI in its official image, pinned by digest (v8.30.1). The
+      # gitleaks action needs a paid license for organizations; the CLI does not.
+      - name: gitleaks
+        run: >-
+          docker run --rm --network none
+          --volume "$GITHUB_WORKSPACE:/repo"
+          ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --verbose --exit-code 1
+
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Add csharp here for the .NET variant.
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - node_modules
+              - web/.next
+              - vendor
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.language }}
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Stops a pull request that adds a dependency with a known serious vulnerability.
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime, development
