@@ -34,7 +34,7 @@
     "@foretag/toolbox-conformance": "file:vendor/foretag-toolbox-conformance-0.1.0.tgz",
     "@foretag/toolbox-dev": "file:vendor/foretag-toolbox-dev-0.1.0.tgz",
     "@foretag/toolbox-spec": "file:vendor/foretag-toolbox-spec-0.1.0.tgz",
-    "@types/node": "^22.13.0",
+    "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
